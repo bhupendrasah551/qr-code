@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QR Studio — Instant QR Code Generator</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1.2" />
+            <rect x="14" y="3" width="7" height="7" rx="1.2" />
+            <rect x="3" y="14" width="7" height="7" rx="1.2" />
+            <path d="M14 14h3v3h-3zM19 14h2v2h-2zM14 19h2v2h-2zM18 18h3v3h-3z" fill="currentColor" stroke="none" />
+          </svg>
+        </div>
+        <div>
+          <h1>QR Studio</h1>
+          <p class="subtitle">Offline-capable • Instant PNG &amp; Vector SVG</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="themeToggle" class="btn btn-ghost" type="button" aria-label="Toggle color theme" title="Toggle light/dark theme">
+          <span class="theme-icon-light" aria-hidden="true">☀️</span>
+          <span class="theme-icon-dark" aria-hidden="true">🌙</span>
+          <span id="themeLabel">Dark</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- Left Column: Controls -->
+      <section class="controls-column" aria-label="QR Code Configuration">
+        <!-- Content Type Selector -->
+        <div class="card">
+          <div class="card-header">
+            <h2>1. Content</h2>
+            <span id="payloadCounter" class="badge">0 bytes</span>
+          </div>
+
+          <div class="tabs" role="tablist" aria-label="QR Content Type">
+            <button class="tab active" role="tab" aria-selected="true" data-type="url" type="button">URL</button>
+            <button class="tab" role="tab" aria-selected="false" data-type="text" type="button">Text</button>
+            <button class="tab" role="tab" aria-selected="false" data-type="wifi" type="button">Wi-Fi</button>
+            <button class="tab" role="tab" aria-selected="false" data-type="email" type="button">Email</button>
+            <button class="tab" role="tab" aria-selected="false" data-type="phone" type="button">Phone / SMS</button>
+            <button class="tab" role="tab" aria-selected="false" data-type="vcard" type="button">vCard</button>
+          </div>
+
+          <!-- URL Panel -->
+          <div class="tab-panel active" data-panel="url">
+            <div class="field">
+              <label for="urlInput">Website URL</label>
+              <input id="urlInput" type="url" placeholder="https://example.com" value="https://example.com" autocomplete="off" />
+            </div>
+            <div class="quick-chips">
+              <button type="button" class="chip" data-url-preset="https://github.com">github.com</button>
+              <button type="button" class="chip" data-url-preset="https://wikipedia.org">wikipedia.org</button>
+              <button type="button" class="chip" data-url-clear>Clear</button>
+            </div>
+          </div>
+
+          <!-- Text Panel -->
+          <div class="tab-panel" data-panel="text">
+            <div class="field">
+              <label for="textInput">Plain Text (UTF-8 supported)</label>
+              <textarea id="textInput" rows="4" placeholder="Enter any text, note, serial number, or emoji..."></textarea>
+            </div>
+          </div>
+
+          <!-- Wi-Fi Panel -->
+          <div class="tab-panel" data-panel="wifi">
+            <div class="field-row">
+              <div class="field">
+                <label for="wifiSsid">Network Name (SSID)</label>
+                <input id="wifiSsid" type="text" placeholder="MyHomeWiFi" />
+              </div>
+              <div class="field">
+                <label for="wifiEncryption">Security</label>
+                <select id="wifiEncryption">
+                  <option value="WPA" selected>WPA / WPA2 / WPA3</option>
+                  <option value="WEP">WEP</option>
+                  <option value="nopass">None (Open)</option>
+                </select>
+              </div>
+            </div>
+            <div class="field" id="wifiPasswordWrap">
+              <label for="wifiPassword">Password</label>
+              <div class="input-with-btn">
+                <input id="wifiPassword" type="password" placeholder="Network password" autocomplete="off" />
+                <button id="toggleWifiPass" type="button" class="btn btn-ghost btn-sm">Show</button>
+              </div>
+            </div>
+            <label class="checkbox-row">
+              <input id="wifiHidden" type="checkbox" />
+              <span>Hidden network</span>
+            </label>
+          </div>
+
+          <!-- Email Panel -->
+          <div class="tab-panel" data-panel="email">
+            <div class="field">
+              <label for="emailTo">Recipient Email</label>
+              <input id="emailTo" type="email" placeholder="hello@example.com" />
+            </div>
+            <div class="field">
+              <label for="emailSubject">Subject</label>
+              <input id="emailSubject" type="text" placeholder="Hello!" />
+            </div>
+            <div class="field">
+              <label for="emailBody">Message Body</label>
+              <textarea id="emailBody" rows="3" placeholder="Optional message..."></textarea>
+            </div>
+          </div>
+
+          <!-- Phone / SMS Panel -->
+          <div class="tab-panel" data-panel="phone">
+            <div class="field-row">
+              <div class="field">
+                <label for="phoneMode">Action</label>
+                <select id="phoneMode">
+                  <option value="tel" selected>Phone Call</option>
+                  <option value="sms">Send SMS</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="phoneNumber">Phone Number</label>
+                <input id="phoneNumber" type="tel" placeholder="+1 555 0199" />
+              </div>
+            </div>
+            <div class="field" id="phoneNameWrap">
+              <label for="phoneName">Person Name <span class="hint">(shown by phone scanners on Phone Call QR)</span></label>
+              <input id="phoneName" type="text" placeholder="Ada Lovelace" />
+            </div>
+            <div class="field hidden" id="smsMessageWrap">
+              <label for="smsMessage">SMS Text</label>
+              <textarea id="smsMessage" rows="2" placeholder="Pre-filled text message..."></textarea>
+            </div>
+          </div>
+
+          <!-- vCard Panel -->
+          <div class="tab-panel" data-panel="vcard">
+            <div class="field-row">
+              <div class="field">
+                <label for="vcardFirst">First Name</label>
+                <input id="vcardFirst" type="text" placeholder="Ada" />
+              </div>
+              <div class="field">
+                <label for="vcardLast">Last Name</label>
+                <input id="vcardLast" type="text" placeholder="Lovelace" />
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="vcardPhone">Phone</label>
+                <input id="vcardPhone" type="tel" placeholder="+1 555 0142" />
+              </div>
+              <div class="field">
+                <label for="vcardEmail">Email</label>
+                <input id="vcardEmail" type="email" placeholder="ada@analytical.org" />
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="vcardOrg">Organization</label>
+                <input id="vcardOrg" type="text" placeholder="Analytical Engine Labs" />
+              </div>
+              <div class="field">
+                <label for="vcardUrl">Website</label>
+                <input id="vcardUrl" type="url" placeholder="https://example.com" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Appearance & Customization -->
+        <div class="card">
+          <div class="card-header">
+            <h2>2. Appearance</h2>
+            <button id="resetStyleBtn" type="button" class="btn btn-ghost btn-sm">Reset Style</button>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label>Module Shape</label>
+              <div class="segmented" role="group" aria-label="Module shape">
+                <button type="button" class="seg-btn active" data-module-style="square">Square</button>
+                <button type="button" class="seg-btn" data-module-style="rounded">Rounded</button>
+                <button type="button" class="seg-btn" data-module-style="dots">Dots</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>Corner Eyes</label>
+              <div class="segmented" role="group" aria-label="Corner eye style">
+                <button type="button" class="seg-btn active" data-eye-style="square">Square</button>
+                <button type="button" class="seg-btn" data-eye-style="rounded">Rounded</button>
+                <button type="button" class="seg-btn" data-eye-style="circle">Circle</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="color-controls">
+            <div class="field">
+              <label for="fgColor">Foreground</label>
+              <div class="color-picker-wrap">
+                <input id="fgColor" type="color" value="#0f172a" />
+                <input id="fgHex" type="text" value="#0f172a" maxlength="7" aria-label="Foreground hex color" />
+              </div>
+            </div>
+
+            <button id="swapColorsBtn" type="button" class="btn btn-ghost swap-btn" title="Swap colors" aria-label="Swap foreground and background colors">⇄</button>
+
+            <div class="field">
+              <label for="bgColor">Background</label>
+              <div class="color-picker-wrap">
+                <input id="bgColor" type="color" value="#ffffff" />
+                <input id="bgHex" type="text" value="#ffffff" maxlength="7" aria-label="Background hex color" />
+              </div>
+            </div>
+          </div>
+
+          <div class="palette-row" aria-label="Color Presets">
+            <button type="button" class="palette-dot" data-fg="#0f172a" data-bg="#ffffff" title="Classic Slate" style="--fg:#0f172a;--bg:#ffffff"></button>
+            <button type="button" class="palette-dot" data-fg="#312e81" data-bg="#eef2ff" title="Indigo" style="--fg:#312e81;--bg:#eef2ff"></button>
+            <button type="button" class="palette-dot" data-fg="#064e3b" data-bg="#ecfdf5" title="Emerald" style="--fg:#064e3b;--bg:#ecfdf5"></button>
+            <button type="button" class="palette-dot" data-fg="#f8fafc" data-bg="#0f172a" title="Inverted Dark" style="--fg:#f8fafc;--bg:#0f172a"></button>
+            <button type="button" class="palette-dot" data-fg="#9a3412" data-bg="#fff7ed" title="Terracotta" style="--fg:#9a3412;--bg:#fff7ed"></button>
+          </div>
+
+          <div id="contrastWarning" class="alert alert-warn hidden" role="status">
+            Low contrast detected — scanners prefer a dark foreground on a light background.
+          </div>
+
+          <div class="logo-section">
+            <div class="logo-header">
+              <label for="logoInput">Center Logo (optional)</label>
+              <span class="hint">High (30%) error correction active</span>
+            </div>
+            <div class="logo-controls">
+              <label class="btn btn-secondary btn-sm upload-btn">
+                Upload Image
+                <input id="logoInput" type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" hidden />
+              </label>
+              <button id="removeLogoBtn" type="button" class="btn btn-ghost btn-sm hidden">Remove Logo</button>
+              <div id="logoScaleWrap" class="range-inline hidden">
+                <label for="logoScale">Size: <span id="logoScaleVal">22%</span></label>
+                <input id="logoScale" type="range" min="14" max="30" value="22" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Live Preview & Export -->
+      <aside class="preview-column" aria-label="QR Code Preview and Export">
+        <div class="card preview-card">
+          <div class="preview-stage">
+            <canvas id="qrCanvas" width="512" height="512" aria-label="Generated QR Code"></canvas>
+            <div id="emptyState" class="empty-state hidden">
+              <p>Enter content on the left to generate a QR code.</p>
+            </div>
+            <div id="errorState" class="empty-state error hidden">
+              <p id="errorMessage"></p>
+            </div>
+          </div>
+
+          <div class="meta-strip" id="metaStrip">
+            <span class="meta-pill hidden" id="metaName"></span>
+            <span class="meta-pill" id="metaVersion">Version —</span>
+            <span class="meta-pill" id="metaGrid">— × —</span>
+            <span class="meta-pill" id="metaMode">Mode —</span>
+            <span class="meta-pill" id="metaEc">EC H</span>
+            <span class="meta-pill" id="metaMargin">Margin 7 modules</span>
+            <span class="meta-pill" id="metaRes">Ultra HD (4096px)</span>
+          </div>
+
+          <div class="export-actions">
+            <button id="downloadPngBtn" type="button" class="btn btn-primary">Download PNG</button>
+            <button id="downloadSvgBtn" type="button" class="btn btn-secondary">Download SVG</button>
+          </div>
+          <div class="secondary-actions">
+            <button id="copyPngBtn" type="button" class="btn btn-ghost btn-sm">Copy Image</button>
+            <button id="copyPayloadBtn" type="button" class="btn btn-ghost btn-sm">Copy Payload</button>
+          </div>
+
+          <details class="payload-inspector">
+            <summary>Encoded Payload</summary>
+            <pre id="rawPayloadPreview" class="mono"></pre>
+          </details>
+        </div>
+
+        <div class="card history-card">
+          <div class="card-header">
+            <h2>Recent</h2>
+            <button id="clearHistoryBtn" type="button" class="btn btn-ghost btn-sm">Clear</button>
+          </div>
+          <ul id="historyList" class="history-list">
+            <li class="history-empty">Generated codes will appear here.</li>
+          </ul>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./qr.js" defer></script>
+  <script src="./app.js" defer></script>
+</body>
+</html>
